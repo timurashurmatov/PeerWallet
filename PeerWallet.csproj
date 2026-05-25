@@ -1,0 +1,66 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <ApplicationIcon>appicon.ico</ApplicationIcon>
+    <AssemblyName>PeerWallet</AssemblyName>
+    <RootNamespace>PeerWallet</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultItems>False</EnableDefaultItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="**\*.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="settings.dat" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="settings.dat">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Properties\LaunchSettings.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Properties\LaunchSettings.json">
+      <Generator>None</Generator>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="System.Collections.Generic" />
+    <Using Include="System.Linq" />
+    <Using Include="System.Text" />
+    <Using Include="System.Threading.Tasks" />
+    <Using Include="Microsoft.Win32" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.SDK.Contracts" Version="10.0.22621.1635" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.2.22205.1001" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <AppHostExe>apphost.exe</AppHostExe>
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+
+  <Target Name="StopRunningOutputExe"
+            BeforeTargets="CopyFilesToOutputDirectory"
+            Condition="'$(OS)' == 'Windows_NT'">
+    <!-- First try the native taskkill command. ContinueOnError prevents failing the build when process not found. -->
+    <Exec Command='taskkill /IM "$(TargetFileName)" /F' ContinueOnError="true" />
+
+    <!-- Fallback using PowerShell (more robust for process names without extension or if taskkill not present). -->
+    <Exec Command='powershell -NoProfile -NonInteractive -Command "try { $p = Get-Process -ErrorAction SilentlyContinue -Name ''$(AssemblyName)''; if ($p) { $p | Stop-Process -Force } } catch { }"' ContinueOnError="true" />
+  </Target>
+</Project>
